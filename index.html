@@ -55,7 +55,7 @@
     <input type="text" id="nome" placeholder="Seu nome completo">
 
     <label for="documento">CPF/RG:</label>
-    <input type="text" id="documento" placeholder="000.000.000-00">
+    <input type="text" id="documento" placeholder="000.000.000-00" maxlength="14" inputmode="numeric">
 
     <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
   </div>
@@ -84,10 +84,39 @@
 <script>
   const LINHA = '____________________________';
 
+  // Calcula o 5º dia útil do mês atual (Segunda a Sexta, ignorando feriados fixos de início de mês)
+  function obterQuintoDiaUtil() {
+    const hoje = new Date();
+    const ano = hoje.getFullYear();
+    const mes = hoje.getMonth();
+
+    let dia = 1;
+    let diasUteis = 0;
+    const feriadosIniciais = ['01-01', '01-05', '02-11']; // 01/Jan, 01/Mai, 02/Nov
+
+    while (diasUteis < 5) {
+      const data = new Date(ano, mes, dia);
+      const diaSemana = data.getDay(); // 0 = Domingo, 6 = Sábado
+      const chaveFeriado = String(dia).padStart(2, '0') + '-' + String(mes + 1).padStart(2, '0');
+
+      if (diaSemana !== 0 && diaSemana !== 6 && !feriadosIniciais.includes(chaveFeriado)) {
+        diasUteis++;
+      }
+
+      if (diasUteis === 5) {
+        const yyyy = data.getFullYear();
+        const mm = String(data.getMonth() + 1).padStart(2, '0');
+        const dd = String(data.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      dia++;
+    }
+  }
+
   function atualizarCampo(idCampo, idRecibo) {
     const campo = document.getElementById(idCampo);
     const saida = document.getElementById(idRecibo);
-    if (!campo || !saida) return; // não quebra se algum elemento faltar
+    if (!campo || !saida) return;
 
     const valor = campo.value.trim();
     saida.textContent = valor || LINHA;
@@ -129,13 +158,29 @@
     });
   }
 
-  // Liga cada campo do formulário ao recibo
-  ['pagador', 'descricao', 'data', 'nome', 'documento'].forEach(function (id) {
+  // Eventos normais para os campos
+  ['pagador', 'descricao', 'data', 'nome'].forEach(function (id) {
     const campo = document.getElementById(id);
     if (!campo) return;
     campo.addEventListener('input', atualizar);
     campo.addEventListener('change', atualizar);
   });
+
+  // Máscara automática de CPF (000.000.000-00)
+  const campoDoc = document.getElementById('documento');
+  if (campoDoc) {
+    campoDoc.addEventListener('input', function () {
+      let v = campoDoc.value.replace(/\D/g, '');
+      if (v.length > 11) v = v.slice(0, 11);
+
+      v = v.replace(/^(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, '$1.$2.$3-$4');
+
+      campoDoc.value = v;
+      atualizar();
+    });
+  }
 
   // Máscara de dinheiro (R$ 0,00)
   const campoValor = document.getElementById('valor');
@@ -154,6 +199,12 @@
       campoValor.value = valor;
       atualizarValor(valor);
     });
+  }
+
+  // Preenche a data automaticamente com o 5º dia útil do mês atual
+  const campoData = document.getElementById('data');
+  if (campoData) {
+    campoData.value = obterQuintoDiaUtil();
   }
 
   atualizar();
