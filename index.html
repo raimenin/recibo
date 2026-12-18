@@ -67,7 +67,7 @@
 
     <p class="texto">
       Recebemos de <span id="r-pagador" class="vazio">____________________________</span>
-      a quantia de <span id="r-valor2" class="vazio">R$ ________</span>
+      a quantia de <span id="r-valor2" class="vazio">R$ ________</span>,
       correspondente a <span id="r-descricao" class="vazio">____________________________</span>.
     </p>
 
@@ -83,7 +83,7 @@
 </div>
 
 <script>
-  const campos = ['pagador', 'extenso', 'descricao', 'data', 'nome', 'documento'];
+  const campos = ['pagador', 'descricao', 'data', 'nome', 'documento'];
 
   function ligar(inputId, spanId) {
     const v = document.getElementById(inputId).value.trim();
@@ -99,7 +99,6 @@
 
   function atualizar() {
     ligar('pagador', 'r-pagador');
-    ligar('extenso', 'r-extenso');
     ligar('descricao', 'r-descricao');
     ligar('nome', 'r-nome');
     ligar('documento', 'r-documento');
