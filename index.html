@@ -16,7 +16,6 @@
   .btn-print { width: 100%; margin-top: 20px; padding: 12px; background: #2c7be5; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
   .btn-print:hover { background: #1a68d1; }
 
-  /* RECIBO */
   .recibo { background: #fff; padding: 40px; border: 2px solid #333; border-radius: 8px; }
   .recibo h2 { text-align: center; letter-spacing: 2px; margin-bottom: 30px; }
   .recibo .valor-destaque { text-align: right; font-size: 20px; font-weight: bold; margin-bottom: 30px; }
@@ -67,7 +66,7 @@
 
     <p class="texto">
       Recebemos de <span id="r-pagador" class="vazio">____________________________</span>
-      a quantia de <span id="r-valor2" class="vazio">R$ ________</span>,
+      a quantia de <span id="r-valor2" class="vazio">R$ ________</span>
       correspondente a <span id="r-descricao" class="vazio">____________________________</span>.
     </p>
 
@@ -83,60 +82,82 @@
 </div>
 
 <script>
-  const campos = ['pagador', 'descricao', 'data', 'nome', 'documento'];
+  const LINHA = '____________________________';
 
-  function ligar(inputId, spanId) {
-    const v = document.getElementById(inputId).value.trim();
-    const span = document.getElementById(spanId);
-    if (v) {
-      span.textContent = v;
-      span.className = 'preenchido';
+  function atualizarCampo(idCampo, idRecibo) {
+    const campo = document.getElementById(idCampo);
+    const saida = document.getElementById(idRecibo);
+    if (!campo || !saida) return; // não quebra se algum elemento faltar
+
+    const valor = campo.value.trim();
+    saida.textContent = valor || LINHA;
+    saida.className = valor ? 'preenchido' : 'vazio';
+  }
+
+  function atualizarData() {
+    const campo = document.getElementById('data');
+    const saida = document.getElementById('r-data');
+    if (!campo || !saida) return;
+
+    if (campo.value) {
+      const [ano, mes, dia] = campo.value.split('-');
+      saida.textContent = dia + '/' + mes + '/' + ano;
+      saida.className = 'preenchido';
     } else {
-      span.textContent = '____________________________';
-      span.className = 'vazio';
+      saida.textContent = '____/____/______';
+      saida.className = 'vazio';
     }
   }
 
   function atualizar() {
-    ligar('pagador', 'r-pagador');
-    ligar('descricao', 'r-descricao');
-    ligar('nome', 'r-nome');
-    ligar('documento', 'r-documento');
-
-    const dataEl = document.getElementById('data');
-    const rData = document.getElementById('r-data');
-    if (dataEl.value) {
-      const [ano, mes, dia] = dataEl.value.split('-');
-      rData.textContent = `${dia}/${mes}/${ano}`;
-      rData.className = 'preenchido';
-    } else {
-      rData.textContent = '____/____/______';
-      rData.className = 'vazio';
-    }
+    atualizarCampo('pagador', 'r-pagador');
+    atualizarCampo('descricao', 'r-descricao');
+    atualizarCampo('nome', 'r-nome');
+    atualizarCampo('documento', 'r-documento');
+    atualizarData();
   }
 
-  // Máscara de dinheiro (R$ 0,00)
-  const valorInput = document.getElementById('valor');
-  valorInput.addEventListener('input', () => {
-    let v = valorInput.value.replace(/\D/g, '');
-    if (!v) { valorInput.value = ''; atualizarValor(''); return; }
-    v = (parseInt(v, 10) / 100).toFixed(2).replace('.', ',');
-    v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-    valorInput.value = v;
-    atualizarValor(v);
-  });
+  function atualizarValor(valor) {
+    const texto = valor ? 'R$ ' + valor : 'R$ ________';
+    const classe = valor ? 'preenchido' : 'vazio';
 
-  function atualizarValor(v) {
-    const texto = v ? 'R$ ' + v : 'R$ ________';
-    const cls = v ? 'preenchido' : 'vazio';
-    ['r-valor', 'r-valor2'].forEach(id => {
+    ['r-valor', 'r-valor2'].forEach(function (id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.textContent = texto;
-      el.className = cls;
+      el.className = classe;
     });
   }
 
-  campos.forEach(id => document.getElementById(id).addEventListener('input', atualizar));
+  // Liga cada campo do formulário ao recibo
+  ['pagador', 'descricao', 'data', 'nome', 'documento'].forEach(function (id) {
+    const campo = document.getElementById(id);
+    if (!campo) return;
+    campo.addEventListener('input', atualizar);
+    campo.addEventListener('change', atualizar);
+  });
+
+  // Máscara de dinheiro (R$ 0,00)
+  const campoValor = document.getElementById('valor');
+  if (campoValor) {
+    campoValor.addEventListener('input', function () {
+      const digitos = campoValor.value.replace(/\D/g, '');
+      if (!digitos) {
+        campoValor.value = '';
+        atualizarValor('');
+        return;
+      }
+      const valor = (Number(digitos) / 100)
+        .toFixed(2)
+        .replace('.', ',')
+        .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      campoValor.value = valor;
+      atualizarValor(valor);
+    });
+  }
+
+  atualizar();
+  atualizarValor('');
 </script>
 </body>
 </html>
