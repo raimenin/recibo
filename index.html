@@ -16,21 +16,30 @@
   .btn-print { width: 100%; margin-top: 20px; padding: 12px; background: #2c7be5; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
   .btn-print:hover { background: #1a68d1; }
 
-  .recibo { background: #fff; padding: 40px; border: 2px solid #333; border-radius: 8px; }
-  .recibo h2 { text-align: center; letter-spacing: 2px; margin-bottom: 30px; }
-  .recibo .valor-destaque { text-align: right; font-size: 20px; font-weight: bold; margin-bottom: 30px; }
+  /* LINHA PONTILHADA DE CORTE */
+  .aviso-corte { font-size: 12px; color: #777; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .recibo { 
+    background: #fff; 
+    padding: 35px 40px; 
+    border: 2px dashed #444; /* Borda pontilhada para corte */
+    border-radius: 4px; 
+    position: relative;
+  }
+  .recibo h2 { text-align: center; letter-spacing: 2px; margin-bottom: 25px; }
+  .recibo .valor-destaque { text-align: right; font-size: 20px; font-weight: bold; margin-bottom: 25px; }
   .recibo p.texto { font-size: 17px; line-height: 2.2; text-align: justify; }
   .preenchido { font-weight: bold; border-bottom: 1px dotted #555; padding: 0 4px; }
   .vazio { color: #999; border-bottom: 1px dotted #bbb; padding: 0 4px; }
   .recibo .data { text-align: right; margin-top: 30px; font-size: 16px; }
-  .assinatura { margin-top: 70px; text-align: center; }
+  .assinatura { margin-top: 60px; text-align: center; }
   .assinatura .linha { width: 320px; margin: 0 auto 5px; border-top: 1px solid #000; }
   .assinatura p { margin: 4px 0; font-size: 15px; }
 
   @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #fff; padding: 10px; }
     .form-box, h1 { display: none; }
-    .recibo { border: 2px solid #000; }
+    .aviso-corte { color: #000; }
+    .recibo { border: 2px dashed #000; }
   }
 </style>
 </head>
@@ -60,6 +69,7 @@
     <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
   </div>
 
+  <div class="aviso-corte">✂ Recorte na linha pontilhada</div>
   <div class="recibo">
     <h2>RECIBO DE PAGAMENTO</h2>
     <div class="valor-destaque"><span id="r-valor" class="vazio">R$ ________</span></div>
@@ -92,11 +102,11 @@
 
     let dia = 1;
     let diasUteis = 0;
-    const feriadosIniciais = ['01-01', '01-05', '02-11']; // 01/Jan, 01/Mai, 02/Nov
+    const feriadosIniciais = ['01-01', '01-05', '02-11'];
 
     while (diasUteis < 5) {
       const data = new Date(ano, mes, dia);
-      const diaSemana = data.getDay(); // 0 = Domingo, 6 = Sábado
+      const diaSemana = data.getDay();
       const chaveFeriado = String(dia).padStart(2, '0') + '-' + String(mes + 1).padStart(2, '0');
 
       if (diaSemana !== 0 && diaSemana !== 6 && !feriadosIniciais.includes(chaveFeriado)) {
@@ -201,7 +211,7 @@
     });
   }
 
-  // Preenche a data automaticamente com o 5º dia útil do mês atual
+  // Define automaticamente a data como o 5º dia útil
   const campoData = document.getElementById('data');
   if (campoData) {
     campoData.value = obterQuintoDiaUtil();
