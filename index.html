@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recibo de Pagamento</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #f0f2f5; padding: 20px; }
+  .container { max-width: 800px; margin: 0 auto; }
+  h1 { text-align: center; margin-bottom: 20px; color: #333; }
+  .form-box { background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.1); margin-bottom: 30px; }
+  .form-box label { display: block; font-weight: bold; margin: 12px 0 4px; color: #444; }
+  .form-box input, .form-box textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+  .form-box textarea { resize: vertical; min-height: 60px; }
+  .btn-print { width: 100%; margin-top: 20px; padding: 12px; background: #2c7be5; color: #fff; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+  .btn-print:hover { background: #1a68d1; }
+
+  /* RECIBO */
+  .recibo { background: #fff; padding: 40px; border: 2px solid #333; border-radius: 8px; }
+  .recibo h2 { text-align: center; letter-spacing: 2px; margin-bottom: 30px; }
+  .recibo .valor-destaque { text-align: right; font-size: 20px; font-weight: bold; margin-bottom: 30px; }
+  .recibo p.texto { font-size: 17px; line-height: 2.2; text-align: justify; }
+  .preenchido { font-weight: bold; border-bottom: 1px dotted #555; padding: 0 4px; }
+  .vazio { color: #999; border-bottom: 1px dotted #bbb; padding: 0 4px; }
+  .recibo .data { text-align: right; margin-top: 30px; font-size: 16px; }
+  .assinatura { margin-top: 70px; text-align: center; }
+  .assinatura .linha { width: 320px; margin: 0 auto 5px; border-top: 1px solid #000; }
+  .assinatura p { margin: 4px 0; font-size: 15px; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .form-box, h1 { display: none; }
+    .recibo { border: 2px solid #000; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📄 Recibo de Pagamento</h1>
+
+  <div class="form-box">
+    <label for="pagador">Recebemos de:</label>
+    <input type="text" id="pagador" placeholder="Nome de quem fez o pagamento">
+
+    <label for="valor">A quantia de (R$):</label>
+    <input type="text" id="valor" placeholder="0,00" inputmode="numeric">
+
+    <label for="extenso">Valor por extenso (opcional):</label>
+    <input type="text" id="extenso" placeholder="Ex.: quinhentos reais">
+
+    <label for="descricao">Correspondente a:</label>
+    <textarea id="descricao" placeholder="Ex.: pagamento de serviços prestados"></textarea>
+
+    <label for="data">Data:</label>
+    <input type="date" id="data">
+
+    <label for="nome">Nome (quem recebeu):</label>
+    <input type="text" id="nome" placeholder="Seu nome completo">
+
+    <label for="documento">CPF/RG:</label>
+    <input type="text" id="documento" placeholder="000.000.000-00">
+
+    <button class="btn-print" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
+  </div>
+
+  <div class="recibo">
+    <h2>RECIBO DE PAGAMENTO</h2>
+    <div class="valor-destaque"><span id="r-valor" class="vazio">R$ ________</span></div>
+
+    <p class="texto">
+      Recebemos de <span id="r-pagador" class="vazio">____________________________</span>
+      a quantia de <span id="r-valor2" class="vazio">R$ ________</span>
+      (<span id="r-extenso" class="vazio">____________________________</span>),
+      correspondente a <span id="r-descricao" class="vazio">____________________________</span>.
+    </p>
+
+    <p class="data">Data: <span id="r-data" class="vazio">____/____/______</span></p>
+
+    <div class="assinatura">
+      <div class="linha"></div>
+      <p><strong>Assinatura</strong></p>
+      <p>Nome: <span id="r-nome" class="vazio">____________________________</span></p>
+      <p>CPF/RG: <span id="r-documento" class="vazio">____________________</span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const campos = ['pagador', 'extenso', 'descricao', 'data', 'nome', 'documento'];
+
+  function ligar(inputId, spanId) {
+    const v = document.getElementById(inputId).value.trim();
+    const span = document.getElementById(spanId);
+    if (v) {
+      span.textContent = v;
+      span.className = 'preenchido';
+    } else {
+      span.textContent = '____________________________';
+      span.className = 'vazio';
+    }
+  }
+
+  function atualizar() {
+    ligar('pagador', 'r-pagador');
+    ligar('extenso', 'r-extenso');
+    ligar('descricao', 'r-descricao');
+    ligar('nome', 'r-nome');
+    ligar('documento', 'r-documento');
+
+    const dataEl = document.getElementById('data');
+    const rData = document.getElementById('r-data');
+    if (dataEl.value) {
+      const [ano, mes, dia] = dataEl.value.split('-');
+      rData.textContent = `${dia}/${mes}/${ano}`;
+      rData.className = 'preenchido';
+    } else {
+      rData.textContent = '____/____/______';
+      rData.className = 'vazio';
+    }
+  }
+
+  // Máscara de dinheiro (R$ 0,00)
+  const valorInput = document.getElementById('valor');
+  valorInput.addEventListener('input', () => {
+    let v = valorInput.value.replace(/\D/g, '');
+    if (!v) { valorInput.value = ''; atualizarValor(''); return; }
+    v = (parseInt(v, 10) / 100).toFixed(2).replace('.', ',');
+    v = v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    valorInput.value = v;
+    atualizarValor(v);
+  });
+
+  function atualizarValor(v) {
+    const texto = v ? 'R$ ' + v : 'R$ ________';
+    const cls = v ? 'preenchido' : 'vazio';
+    ['r-valor', 'r-valor2'].forEach(id => {
+      const el = document.getElementById(id);
+      el.textContent = texto;
+      el.className = cls;
+    });
+  }
+
+  campos.forEach(id => document.getElementById(id).addEventListener('input', atualizar));
+</script>
+</body>
+</html>
